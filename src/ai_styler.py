@@ -1,6 +1,6 @@
 import re
+import asyncio
 import sys
-import time
 from pathlib import Path
 from typing import Optional
 
@@ -94,7 +94,7 @@ def _load_prompt(theme_name: str) -> str:
     return fallback.read_text(encoding="utf-8") if fallback.exists() else ""
 
 
-def apply_style(
+async def apply_style(
     source_html: str,
     style_reference_html: str,
     theme_name: str,
@@ -128,12 +128,12 @@ def apply_style(
         style_reference_html=style_reference_html or "",
     )
 
-    client = anthropic.Anthropic(api_key=api_key)
+    client = anthropic.AsyncAnthropic(api_key=api_key)
 
     for attempt in range(1, _MAX_RETRIES + 1):
         try:
             log(f"🤖 {model} — attempt {attempt}/{_MAX_RETRIES} (theme: {theme_name})", "info")
-            response = client.messages.create(
+            response = await client.messages.create(
                 model=model,
                 max_tokens=_MAX_TOKENS,
                 messages=[{"role": "user", "content": prompt}],
@@ -163,7 +163,7 @@ def apply_style(
         except anthropic.APIStatusError as e:
             if e.status_code in (429, 529) and attempt < _MAX_RETRIES:
                 log(f"⚠ Server busy ({e.status_code}) — retrying in {_RETRY_DELAY}s...", "warning")
-                time.sleep(_RETRY_DELAY)
+                await asyncio.sleep(_RETRY_DELAY)
             else:
                 log(f"❌ Claude unavailable after {attempt} attempts: {e}", "error")
                 return None, None
