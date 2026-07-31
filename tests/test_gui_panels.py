@@ -47,7 +47,7 @@ def test_divider_returns_frame(qtbot):
     frame = _divider()
     qtbot.addWidget(frame)
     assert isinstance(frame, QFrame)
-    assert frame.frameShape() == QFrame.Shape.HLine
+    assert frame.property("role") == "divider"
 
 
 def test_form_label_returns_label(qtbot):
