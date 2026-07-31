@@ -209,7 +209,7 @@ _JS_SET_TEXTAREA = """(newHtml) => {
 def _find_moodle_links(html: str) -> List[str]:
     """Return deduplicated moodle.okanagan.bc.ca URLs found in html."""
     urls = re.findall(r'https?://moodle\.okanagan\.bc\.ca[^\s"\'<>]*', html)
-    return list(dict.fromkeys(urls))
+    return list(set(urls))
 
 
 class StyleMigrator:
